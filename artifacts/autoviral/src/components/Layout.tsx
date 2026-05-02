@@ -1,17 +1,15 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { 
-  LayoutDashboard, 
-  Target, 
-  BarChart3, 
-  Wrench, 
-  CreditCard, 
-  Users, 
+import {
+  LayoutDashboard,
+  Target,
+  BarChart3,
+  Wrench,
+  CreditCard,
+  Users,
   UserCircle,
   LogOut,
   Menu,
-  Moon,
-  Sun
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { Button } from "./ui/button";
@@ -24,16 +22,15 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
-  const { user, logout: localLogout } = useAuth();
+  const { user, logout: clearAuth } = useAuth();
   const [location, setLocation] = useLocation();
-  const logout = useLogout();
+  const logoutMutation = useLogout();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const handleLogout = () => {
-    logout.mutate(undefined, {
-      onSuccess: () => {
-        localLogout();
-      }
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => clearAuth(),
+      onError: () => clearAuth(), // clear locally even if server call fails
     });
   };
 
@@ -64,19 +61,19 @@ export function Layout({ children }: LayoutProps) {
         </div>
         <span className="text-xl font-bold tracking-tight text-foreground">AutoViral</span>
       </div>
-      
+
       <div className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
         {filteredNav.map((item) => {
           const Icon = item.icon;
           const isActive = location === item.href;
           return (
             <Link key={item.href} href={item.href}>
-              <div 
+              <div
                 onClick={() => setIsMobileOpen(false)}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors cursor-pointer text-sm font-medium",
-                  isActive 
-                    ? "bg-primary/10 text-primary" 
+                  isActive
+                    ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-accent/10 hover:text-foreground"
                 )}
               >
@@ -88,10 +85,21 @@ export function Layout({ children }: LayoutProps) {
         })}
       </div>
 
-      <div className="p-4 border-t border-border">
-        <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive" onClick={handleLogout}>
+      <div className="p-4 border-t border-border space-y-2">
+        {user && (
+          <div className="px-3 py-2 rounded-md bg-muted/50">
+            <p className="text-xs font-medium truncate">{user.name}</p>
+            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+          </div>
+        )}
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive"
+          onClick={handleLogout}
+          disabled={logoutMutation.isPending}
+        >
           <LogOut className="w-5 h-5" />
-          Logout
+          {logoutMutation.isPending ? "Logging out..." : "Logout"}
         </Button>
       </div>
     </div>

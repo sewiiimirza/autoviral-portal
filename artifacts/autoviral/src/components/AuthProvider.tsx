@@ -1,6 +1,8 @@
 import { createContext, useContext, ReactNode } from "react";
-import { useGetMe, getGetMeQueryKey, User } from "@workspace/api-client-react";
+import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
+import type { User } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 
 type AuthContextType = {
   user: User | null;
@@ -11,17 +13,19 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const { data: user, isLoading } = useGetMe({
     query: {
       queryKey: getGetMeQueryKey(),
       retry: false,
     },
   });
-  
+
   const [, setLocation] = useLocation();
 
   const logout = () => {
-    // Local clear logic can go here, actual logout happens via mutation
+    queryClient.resetQueries({ queryKey: getGetMeQueryKey() });
+    queryClient.clear();
     setLocation("/login");
   };
 
