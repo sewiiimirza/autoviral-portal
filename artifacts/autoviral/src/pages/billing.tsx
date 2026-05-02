@@ -291,25 +291,22 @@ export default function Billing() {
                 {PAYMENT_METHODS.map(method => {
                   const Icon = method.icon;
                   return (
-                    <button key={method.id} onClick={() => setPaymentMethod(method.id)}
-                      className={cn("w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-all",
-                        paymentMethod === method.id ? "border-primary bg-primary/5" : "border-border hover:border-border/80"
-                      )}>
+                    <button key={method.id} onClick={() => { setPaymentMethod(method.id); setStep("instructions"); }}
+                      className="w-full flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 text-left transition-all group">
                       <div className={cn("p-2 rounded-lg", method.bg)}>
                         <Icon className={cn("w-4 h-4", method.color)} />
                       </div>
-                      <div>
+                      <div className="flex-1">
                         <p className="text-sm font-medium">{method.label}</p>
                         <p className="text-xs text-muted-foreground">{method.desc}</p>
                       </div>
-                      {paymentMethod === method.id && <CheckCircle2 className="w-4 h-4 text-primary ml-auto" />}
+                      <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">→</span>
                     </button>
                   );
                 })}
               </div>
               <DialogFooter className="pt-2">
                 <Button variant="outline" onClick={() => setShowModal(false)}>Cancel</Button>
-                <Button onClick={() => setStep("instructions")} disabled={!paymentMethod}>Continue</Button>
               </DialogFooter>
             </div>
           ) : selectedMethodInfo ? (
