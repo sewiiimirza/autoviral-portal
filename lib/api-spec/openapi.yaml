@@ -254,6 +254,75 @@ paths:
         "204":
           description: Deleted
 
+  /niches/{id}/posts:
+    get:
+      operationId: listNichePosts
+      tags: [niches]
+      summary: List media posts for a niche
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: mediaType
+          in: query
+          schema:
+            type: string
+            enum: ["all", "image", "video", "doc"]
+      responses:
+        "200":
+          description: List of niche posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NichePost"
+    post:
+      operationId: createNichePost
+      tags: [niches]
+      summary: Add a media post to a niche
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNichePostBody"
+      responses:
+        "201":
+          description: Created niche post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NichePost"
+
+  /niches/{id}/posts/{postId}:
+    delete:
+      operationId: deleteNichePost
+      tags: [niches]
+      summary: Delete a niche post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   /analytics/stats:
     get:
       operationId: getAnalyticsStats
@@ -860,6 +929,9 @@ components:
         launchUrl:
           type: string
           nullable: true
+        imageUrl:
+          type: string
+          nullable: true
       required: [id, name, description, category, usageCount, status]
 
     CreateToolBody:
@@ -876,6 +948,9 @@ components:
           type: string
           enum: ["active", "inactive"]
         launchUrl:
+          type: string
+          nullable: true
+        imageUrl:
           type: string
           nullable: true
       required: [name, description, category]
@@ -896,6 +971,45 @@ components:
         launchUrl:
           type: string
           nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+
+    NichePost:
+      type: object
+      properties:
+        id:
+          type: integer
+        nicheId:
+          type: integer
+        title:
+          type: string
+        mediaType:
+          type: string
+          enum: ["image", "video", "doc"]
+        mediaUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, nicheId, title, mediaType, mediaUrl, createdAt]
+
+    CreateNichePostBody:
+      type: object
+      properties:
+        title:
+          type: string
+        mediaType:
+          type: string
+          enum: ["image", "video", "doc"]
+        mediaUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+          nullable: true
+      required: [title, mediaType, mediaUrl]
 
     Plan:
       type: object

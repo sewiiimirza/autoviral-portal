@@ -220,6 +220,50 @@ export const DeleteNicheParams = zod.object({
 });
 
 /**
+ * @summary List media posts for a niche
+ */
+export const ListNichePostsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListNichePostsQueryParams = zod.object({
+  mediaType: zod.enum(["all", "image", "video", "doc"]).optional(),
+});
+
+export const ListNichePostsResponseItem = zod.object({
+  id: zod.number(),
+  nicheId: zod.number(),
+  title: zod.string(),
+  mediaType: zod.enum(["image", "video", "doc"]),
+  mediaUrl: zod.string(),
+  thumbnailUrl: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const ListNichePostsResponse = zod.array(ListNichePostsResponseItem);
+
+/**
+ * @summary Add a media post to a niche
+ */
+export const CreateNichePostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateNichePostBody = zod.object({
+  title: zod.string(),
+  mediaType: zod.enum(["image", "video", "doc"]),
+  mediaUrl: zod.string(),
+  thumbnailUrl: zod.string().nullish(),
+});
+
+/**
+ * @summary Delete a niche post
+ */
+export const DeleteNichePostParams = zod.object({
+  id: zod.coerce.number(),
+  postId: zod.coerce.number(),
+});
+
+/**
  * @summary Get analytics overview stats
  */
 export const GetAnalyticsStatsQueryParams = zod.object({
@@ -287,6 +331,7 @@ export const ListToolsResponseItem = zod.object({
   usageCount: zod.number(),
   status: zod.enum(["active", "inactive"]),
   launchUrl: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
 });
 export const ListToolsResponse = zod.array(ListToolsResponseItem);
 
@@ -305,6 +350,7 @@ export const CreateToolBody = zod.object({
   ]),
   status: zod.enum(["active", "inactive"]).optional(),
   launchUrl: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
 });
 
 /**
@@ -322,6 +368,7 @@ export const UpdateToolBody = zod.object({
     .optional(),
   status: zod.enum(["active", "inactive"]).optional(),
   launchUrl: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
 });
 
 export const UpdateToolResponse = zod.object({
@@ -338,6 +385,7 @@ export const UpdateToolResponse = zod.object({
   usageCount: zod.number(),
   status: zod.enum(["active", "inactive"]),
   launchUrl: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
 });
 
 /**

@@ -219,6 +219,7 @@ export interface Tool {
   usageCount: number;
   status: ToolStatus;
   launchUrl?: string | null;
+  imageUrl?: string | null;
 }
 
 export type CreateToolBodyCategory =
@@ -246,6 +247,7 @@ export interface CreateToolBody {
   category: CreateToolBodyCategory;
   status?: CreateToolBodyStatus;
   launchUrl?: string | null;
+  imageUrl?: string | null;
 }
 
 export type UpdateToolBodyCategory =
@@ -273,6 +275,42 @@ export interface UpdateToolBody {
   category?: UpdateToolBodyCategory;
   status?: UpdateToolBodyStatus;
   launchUrl?: string | null;
+  imageUrl?: string | null;
+}
+
+export type NichePostMediaType =
+  (typeof NichePostMediaType)[keyof typeof NichePostMediaType];
+
+export const NichePostMediaType = {
+  image: "image",
+  video: "video",
+  doc: "doc",
+} as const;
+
+export interface NichePost {
+  id: number;
+  nicheId: number;
+  title: string;
+  mediaType: NichePostMediaType;
+  mediaUrl: string;
+  thumbnailUrl?: string | null;
+  createdAt: string;
+}
+
+export type CreateNichePostBodyMediaType =
+  (typeof CreateNichePostBodyMediaType)[keyof typeof CreateNichePostBodyMediaType];
+
+export const CreateNichePostBodyMediaType = {
+  image: "image",
+  video: "video",
+  doc: "doc",
+} as const;
+
+export interface CreateNichePostBody {
+  title: string;
+  mediaType: CreateNichePostBodyMediaType;
+  mediaUrl: string;
+  thumbnailUrl?: string | null;
 }
 
 export type PlanDuration = (typeof PlanDuration)[keyof typeof PlanDuration];
@@ -424,6 +462,20 @@ export const ListNichesStatus = {
   all: "all",
   active: "active",
   paused: "paused",
+} as const;
+
+export type ListNichePostsParams = {
+  mediaType?: ListNichePostsMediaType;
+};
+
+export type ListNichePostsMediaType =
+  (typeof ListNichePostsMediaType)[keyof typeof ListNichePostsMediaType];
+
+export const ListNichePostsMediaType = {
+  all: "all",
+  image: "image",
+  video: "video",
+  doc: "doc",
 } as const;
 
 export type GetAnalyticsStatsParams = {

@@ -10,6 +10,7 @@ export const toolsTable = pgTable("tools", {
   usageCount: integer("usage_count").notNull().default(0),
   status: text("status", { enum: ["active", "inactive"] }).notNull().default("active"),
   launchUrl: text("launch_url"),
+  imageUrl: text("image_url"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

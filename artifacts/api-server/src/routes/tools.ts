@@ -21,6 +21,7 @@ function toolToResponse(tool: typeof toolsTable.$inferSelect) {
     usageCount: tool.usageCount,
     status: tool.status,
     launchUrl: tool.launchUrl ?? null,
+    imageUrl: tool.imageUrl ?? null,
   };
 }
 
@@ -51,6 +52,7 @@ router.post("/tools", async (req, res): Promise<void> => {
     category: parsed.data.category,
     status: parsed.data.status ?? "active",
     launchUrl: parsed.data.launchUrl ?? null,
+    imageUrl: (parsed.data as any).imageUrl ?? null,
   }).returning();
 
   res.status(201).json(toolToResponse(tool));
@@ -75,6 +77,7 @@ router.put("/tools/:id", async (req, res): Promise<void> => {
   if (parsed.data.category !== undefined) updateData.category = parsed.data.category;
   if (parsed.data.status !== undefined) updateData.status = parsed.data.status;
   if (parsed.data.launchUrl !== undefined) updateData.launchUrl = parsed.data.launchUrl ?? undefined;
+  if ((parsed.data as any).imageUrl !== undefined) updateData.imageUrl = (parsed.data as any).imageUrl ?? undefined;
 
   const [tool] = await db.update(toolsTable).set(updateData).where(eq(toolsTable.id, params.data.id)).returning();
   if (!tool) {

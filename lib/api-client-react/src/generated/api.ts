@@ -23,6 +23,7 @@ import type {
   BillingAdminStats,
   ChangePasswordBody,
   CreateNicheBody,
+  CreateNichePostBody,
   CreateToolBody,
   CreateUserBody,
   DashboardStats,
@@ -32,10 +33,12 @@ import type {
   GetDashboardStatsParams,
   GetPlatformPerformanceParams,
   HealthStatus,
+  ListNichePostsParams,
   ListNichesParams,
   ListToolsParams,
   LoginBody,
   Niche,
+  NichePost,
   Plan,
   PlatformDataPoint,
   Profile,
@@ -1155,6 +1158,287 @@ export const useDeleteNiche = <
   TContext
 > => {
   return useMutation(getDeleteNicheMutationOptions(options));
+};
+
+/**
+ * @summary List media posts for a niche
+ */
+export const getListNichePostsUrl = (
+  id: number,
+  params?: ListNichePostsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/niches/${id}/posts?${stringifiedParams}`
+    : `/api/niches/${id}/posts`;
+};
+
+export const listNichePosts = async (
+  id: number,
+  params?: ListNichePostsParams,
+  options?: RequestInit,
+): Promise<NichePost[]> => {
+  return customFetch<NichePost[]>(getListNichePostsUrl(id, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListNichePostsQueryKey = (
+  id: number,
+  params?: ListNichePostsParams,
+) => {
+  return [`/api/niches/${id}/posts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListNichePostsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listNichePosts>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: ListNichePostsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listNichePosts>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListNichePostsQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listNichePosts>>> = ({
+    signal,
+  }) => listNichePosts(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listNichePosts>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListNichePostsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listNichePosts>>
+>;
+export type ListNichePostsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List media posts for a niche
+ */
+
+export function useListNichePosts<
+  TData = Awaited<ReturnType<typeof listNichePosts>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: ListNichePostsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listNichePosts>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListNichePostsQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a media post to a niche
+ */
+export const getCreateNichePostUrl = (id: number) => {
+  return `/api/niches/${id}/posts`;
+};
+
+export const createNichePost = async (
+  id: number,
+  createNichePostBody: CreateNichePostBody,
+  options?: RequestInit,
+): Promise<NichePost> => {
+  return customFetch<NichePost>(getCreateNichePostUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createNichePostBody),
+  });
+};
+
+export const getCreateNichePostMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createNichePost>>,
+    TError,
+    { id: number; data: BodyType<CreateNichePostBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createNichePost>>,
+  TError,
+  { id: number; data: BodyType<CreateNichePostBody> },
+  TContext
+> => {
+  const mutationKey = ["createNichePost"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createNichePost>>,
+    { id: number; data: BodyType<CreateNichePostBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createNichePost(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateNichePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createNichePost>>
+>;
+export type CreateNichePostMutationBody = BodyType<CreateNichePostBody>;
+export type CreateNichePostMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add a media post to a niche
+ */
+export const useCreateNichePost = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createNichePost>>,
+    TError,
+    { id: number; data: BodyType<CreateNichePostBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createNichePost>>,
+  TError,
+  { id: number; data: BodyType<CreateNichePostBody> },
+  TContext
+> => {
+  return useMutation(getCreateNichePostMutationOptions(options));
+};
+
+/**
+ * @summary Delete a niche post
+ */
+export const getDeleteNichePostUrl = (id: number, postId: number) => {
+  return `/api/niches/${id}/posts/${postId}`;
+};
+
+export const deleteNichePost = async (
+  id: number,
+  postId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteNichePostUrl(id, postId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteNichePostMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteNichePost>>,
+    TError,
+    { id: number; postId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteNichePost>>,
+  TError,
+  { id: number; postId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteNichePost"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteNichePost>>,
+    { id: number; postId: number }
+  > = (props) => {
+    const { id, postId } = props ?? {};
+
+    return deleteNichePost(id, postId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteNichePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteNichePost>>
+>;
+
+export type DeleteNichePostMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a niche post
+ */
+export const useDeleteNichePost = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteNichePost>>,
+    TError,
+    { id: number; postId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteNichePost>>,
+  TError,
+  { id: number; postId: number },
+  TContext
+> => {
+  return useMutation(getDeleteNichePostMutationOptions(options));
 };
 
 /**
