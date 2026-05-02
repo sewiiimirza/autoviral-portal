@@ -114,15 +114,18 @@ function NichePostsPanel({ niche, canManage, onClose }: { niche: Niche; canManag
   const [showAddPost, setShowAddPost] = useState(false);
   const [postForm, setPostForm] = useState({ title: "", mediaType: "image" as "image" | "video" | "doc", inputMode: "url" as "url" | "file", mediaUrl: "", file: null as File | null });
 
+  const mediaTypeParam = mediaTypeFilter !== "all" ? { mediaType: mediaTypeFilter as "image" | "video" | "doc" } : undefined;
+
   const { data: posts, isLoading } = useListNichePosts(
-    { id: niche.id, mediaType: mediaTypeFilter as any },
-    { query: { queryKey: getListNichePostsQueryKey({ id: niche.id, mediaType: mediaTypeFilter as any }) } }
+    niche.id,
+    mediaTypeParam,
+    { query: { queryKey: getListNichePostsQueryKey(niche.id, mediaTypeParam) } }
   );
   const createPost = useCreateNichePost();
   const deletePost = useDeleteNichePost();
 
   const invalidatePosts = () => {
-    queryClient.invalidateQueries({ queryKey: getListNichePostsQueryKey({ id: niche.id }) });
+    queryClient.invalidateQueries({ queryKey: getListNichePostsQueryKey(niche.id) });
     queryClient.invalidateQueries({ queryKey: getListNichesQueryKey() });
   };
 
