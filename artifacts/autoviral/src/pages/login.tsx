@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Target, Loader2 } from "lucide-react";
+import { Target, Loader2, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const loginSchema = z.object({
@@ -32,7 +32,28 @@ export default function Login() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+  const [urlError, setUrlError] = useState<string | null>(null);
+
+  // Check Google OAuth status from backend
+  useEffect(() => {
+    fetch("/api/auth/google/status")
+      .then(r => r.json())
+      .then(d => setGoogleEnabled(!!d.enabled))
+      .catch(() => setGoogleEnabled(false));
+  }, []);
+
+  // Show URL error params (from Google callback redirect)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("error");
+    if (error === "google_auth_failed") setUrlError("Google sign-in failed. Please try again.");
+    if (error === "account_suspended") setUrlError("Your account has been suspended.");
+    if (error === "google_not_configured") setUrlError("Google sign-in is not configured.");
+    if (error) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
 
   const loginMutation = useLogin({
     mutation: {
@@ -66,14 +87,8 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    setGoogleLoading(true);
-    setTimeout(() => {
-      setGoogleLoading(false);
-      toast({
-        title: "Google Sign-In",
-        description: "Google OAuth is not configured yet. Please sign in with email and password.",
-      });
-    }, 800);
+    // Redirect to backend Google OAuth — it handles everything
+    window.location.href = "/api/auth/google";
   };
 
   return (
@@ -96,16 +111,29 @@ export default function Login() {
           </CardHeader>
           <CardContent className="space-y-5">
 
+            {/* URL error banner */}
+            {urlError && (
+              <div className="flex items-center gap-2 bg-destructive/10 border border-destructive/30 text-destructive rounded-lg px-3 py-2 text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {urlError}
+              </div>
+            )}
+
             {/* Google Sign-In */}
             <Button
               type="button"
               variant="outline"
               className="w-full h-11 gap-3 font-medium border-border/70 hover:bg-muted/50"
               onClick={handleGoogleLogin}
-              disabled={googleLoading}
+              disabled={googleEnabled === null}
             >
-              {googleLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <GoogleIcon />}
+              {googleEnabled === null
+                ? <Loader2 className="w-5 h-5 animate-spin" />
+                : <GoogleIcon />}
               Continue with Google
+              {googleEnabled === false && (
+                <span className="ml-auto text-xs text-muted-foreground">(not set up)</span>
+              )}
             </Button>
 
             <div className="relative">

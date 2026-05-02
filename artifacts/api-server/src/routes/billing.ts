@@ -71,7 +71,7 @@ router.get("/billing/admin-stats", async (req, res): Promise<void> => {
 });
 
 router.get("/billing/subscription", async (req, res): Promise<void> => {
-  const userId = (req.session as Record<string, unknown>)?.userId as number | undefined;
+  const userId = (req.session as unknown as Record<string, unknown>)?.userId as number | undefined;
   if (!userId) {
     res.status(401).json({ error: "Not authenticated" });
     return;
@@ -103,7 +103,7 @@ router.get("/billing/subscription", async (req, res): Promise<void> => {
 });
 
 router.post("/billing/subscription", async (req, res): Promise<void> => {
-  const userId = (req.session as Record<string, unknown>)?.userId as number | undefined;
+  const userId = (req.session as unknown as Record<string, unknown>)?.userId as number | undefined;
   if (!userId) {
     res.status(401).json({ error: "Not authenticated" });
     return;

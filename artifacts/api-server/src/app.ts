@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import session from "express-session";
+import passport from "passport";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
@@ -52,6 +53,8 @@ app.use(
     },
   }),
 );
+
+app.use(passport.initialize());
 
 app.use("/api", router);
 

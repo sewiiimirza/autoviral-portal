@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, ilike, and } from "drizzle-orm";
+import { eq, ilike, and, sql } from "drizzle-orm";
 import { db, nichesTable, nichePostsTable } from "@workspace/db";
 import {
   CreateNicheBody,
@@ -156,13 +156,13 @@ router.post("/niches/:id/posts", async (req, res): Promise<void> => {
 
   // Update the count column
   if (parsed.data.mediaType === "image") {
-    await db.update(nichesTable).set({ imagesCount: nichesTable.imagesCount + 1 }).where(eq(nichesTable.id, nicheId));
+    await db.update(nichesTable).set({ imagesCount: sql`${nichesTable.imagesCount} + 1` }).where(eq(nichesTable.id, nicheId));
   } else if (parsed.data.mediaType === "video") {
-    await db.update(nichesTable).set({ videosCount: nichesTable.videosCount + 1 }).where(eq(nichesTable.id, nicheId));
+    await db.update(nichesTable).set({ videosCount: sql`${nichesTable.videosCount} + 1` }).where(eq(nichesTable.id, nicheId));
   } else if (parsed.data.mediaType === "doc") {
-    await db.update(nichesTable).set({ docsCount: nichesTable.docsCount + 1 }).where(eq(nichesTable.id, nicheId));
+    await db.update(nichesTable).set({ docsCount: sql`${nichesTable.docsCount} + 1` }).where(eq(nichesTable.id, nicheId));
   }
-  await db.update(nichesTable).set({ postsCount: nichesTable.postsCount + 1 }).where(eq(nichesTable.id, nicheId));
+  await db.update(nichesTable).set({ postsCount: sql`${nichesTable.postsCount} + 1` }).where(eq(nichesTable.id, nicheId));
 
   res.status(201).json(postToResponse(post));
 });
@@ -180,13 +180,13 @@ router.delete("/niches/:id/posts/:postId", async (req, res): Promise<void> => {
 
   // Decrement count
   if (post.mediaType === "image") {
-    await db.update(nichesTable).set({ imagesCount: nichesTable.imagesCount - 1 }).where(eq(nichesTable.id, nicheId));
+    await db.update(nichesTable).set({ imagesCount: sql`${nichesTable.imagesCount} - 1` }).where(eq(nichesTable.id, nicheId));
   } else if (post.mediaType === "video") {
-    await db.update(nichesTable).set({ videosCount: nichesTable.videosCount - 1 }).where(eq(nichesTable.id, nicheId));
+    await db.update(nichesTable).set({ videosCount: sql`${nichesTable.videosCount} - 1` }).where(eq(nichesTable.id, nicheId));
   } else if (post.mediaType === "doc") {
-    await db.update(nichesTable).set({ docsCount: nichesTable.docsCount - 1 }).where(eq(nichesTable.id, nicheId));
+    await db.update(nichesTable).set({ docsCount: sql`${nichesTable.docsCount} - 1` }).where(eq(nichesTable.id, nicheId));
   }
-  await db.update(nichesTable).set({ postsCount: nichesTable.postsCount - 1 }).where(eq(nichesTable.id, nicheId));
+  await db.update(nichesTable).set({ postsCount: sql`${nichesTable.postsCount} - 1` }).where(eq(nichesTable.id, nicheId));
 
   res.sendStatus(204);
 });

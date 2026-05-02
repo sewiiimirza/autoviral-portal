@@ -12,7 +12,7 @@ import { hashPassword } from "./auth";
 const router: IRouter = Router();
 
 router.get("/profile", async (req, res): Promise<void> => {
-  const userId = (req.session as Record<string, unknown>)?.userId as number | undefined;
+  const userId = (req.session as unknown as Record<string, unknown>)?.userId as number | undefined;
   if (!userId) {
     res.status(401).json({ error: "Not authenticated" });
     return;
@@ -43,7 +43,7 @@ router.get("/profile", async (req, res): Promise<void> => {
 });
 
 router.put("/profile", async (req, res): Promise<void> => {
-  const userId = (req.session as Record<string, unknown>)?.userId as number | undefined;
+  const userId = (req.session as unknown as Record<string, unknown>)?.userId as number | undefined;
   if (!userId) {
     res.status(401).json({ error: "Not authenticated" });
     return;
@@ -78,7 +78,7 @@ router.put("/profile", async (req, res): Promise<void> => {
 });
 
 router.post("/profile/change-password", async (req, res): Promise<void> => {
-  const userId = (req.session as Record<string, unknown>)?.userId as number | undefined;
+  const userId = (req.session as unknown as Record<string, unknown>)?.userId as number | undefined;
   if (!userId) {
     res.status(401).json({ error: "Not authenticated" });
     return;
