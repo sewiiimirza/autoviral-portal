@@ -1,0 +1,157 @@
+📘 AutoViral Portal — Sections & Features Overview
+
+Version 1.0 · May 02, 2026
+
+🔹 Sections Access Overview
+Dashboard → Super Admin, Admin
+Niche Manager → Super Admin, Admin (if allowed)
+Analytics → Super Admin, Admin (if allowed)
+Tools Hub → Everyone (paid users + admins)
+Billing / Subscription → Super Admin (admin view) · User (own plan)
+User Management → Super Admin only
+Profile → Everyone
+01 ■ Dashboard (Super Admin · Admin)
+Total Views counter (with % change)
+Total Likes counter (with % change)
+Active Niches count
+Monthly Revenue (USD)
+Weekly Engagement chart (Views + Likes)
+Platform split (YouTube vs TikTok)
+Monthly Revenue chart (last 6 months)
+Recent Activity (last 5 events)
+Period toggle (7 Days / 30 Days / 1 Year)
+Export Report button
+New Niche shortcut (Super Admin only)
+Live date + greeting
+02 ■ Niche Manager (Super Admin · Admin)
+View all niches in card grid
+Each niche shows:
+Name, category, platform (YT / TT)
+Content count (Posts, Videos, Images, Docs)
+Engagement %
+Status (Active / Paused)
+Features:
+Search niches
+Filter (All / Active / Paused)
+Create niche (Super Admin only)
+Edit niche (Admin + Super Admin)
+Delete niche (Super Admin only)
+Upload images/videos/docs
+Download assets
+03 ■ Analytics (Super Admin · Admin)
+Total Impressions
+Total Watch Time (hours)
+New Subscribers
+Average CTR
+Charts:
+Platform Performance (YouTube vs TikTok)
+Revenue trend
+Content breakdown (Videos / Images / Docs)
+Features:
+Period toggle (Weekly / Monthly / Yearly)
+Top 4 niches (by engagement %)
+Progress bars
+Side-by-side platform comparison
+04 ■ Tools Hub (Everyone – Subscription Required)
+View all tools
+Tool details:
+Name, description, category
+Usage count
+Status (Active / Inactive)
+Features:
+Launch tool
+Search tools
+Subscription banner
+Disabled inactive tools
+Admin Controls:
+Add tool
+Edit tool
+Delete tool
+Categories:
+AI Writing
+Design
+SEO
+Automation
+Analytics
+05 ■ Billing / Subscription
+A. Admin View (Super Admin)
+Total subscriptions
+Monthly revenue
+Pakistan vs Global users
+Plans:
+1 Month
+3 Months
+Yearly (Best Value)
+Features:
+Edit pricing
+Mark best plan
+Payment methods:
+Stripe
+JazzCash
+EasyPaisa
+Bank Transfer
+Enable / disable payments
+B. User View
+Current plan
+Renewal date
+Plans:
+1 Month → $1
+3 Months → $3
+Yearly → $12 (Best Value)
+Features:
+Upgrade / switch plan
+Payment methods:
+Stripe
+JazzCash
+EasyPaisa
+Bank Transfer
+Status (Active / Expired)
+06 ■ User Management (Super Admin Only)
+View all users
+See:
+Name, email, role, plan, status
+Features:
+Create Admin
+Set permissions
+Edit permissions
+Delete Admin/User
+Suspend user
+Notes:
+Super Admin cannot be deleted
+Users have no permissions (tools-only access)
+07 ■ Profile (Everyone)
+View:
+Name, email, role, plan
+Features:
+Upload profile photo
+Edit name & email
+Change password
+Save confirmation
+User Extras:
+View subscription plan
+Renewal date
+Manage plan button
+UI:
+Dark / Light mode toggle
+🔐 Login Screen (Public)
+Login methods:
+Google (OAuth)
+Email + Password
+Forgot password (OTP)
+Behavior:
+Super Admin → Dashboard
+Admin → Dashboard
+User → Tools Hub
+UI:
+Dark mode default
+Light/Dark toggle after login
+👤 Role Summary
+Super Admin
+Access: Everything
+Control: Full system control
+Admin
+Access: Limited (based on permission)
+Control: Content only (no users/billing)
+User (Paid)
+Access: Tools Hub, Subscription, Profile
+Control: Use tools + manage subscription

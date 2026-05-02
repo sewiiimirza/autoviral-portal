@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AutoViral Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: dashboard
+    description: Dashboard stats and activity
+  - name: niches
+    description: Niche management
+  - name: analytics
+    description: Analytics data
+  - name: tools
+    description: Tools Hub
+  - name: billing
+    description: Billing and subscriptions
+  - name: users
+    description: User management
+  - name: profile
+    description: User profile
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +40,563 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email/password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: ["7d", "30d", "1y"]
+          required: false
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityEvent"
+
+  /dashboard/engagement-chart:
+    get:
+      operationId: getDashboardEngagementChart
+      tags: [dashboard]
+      summary: Weekly engagement chart data
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: ["7d", "30d", "1y"]
+      responses:
+        "200":
+          description: Chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EngagementDataPoint"
+
+  /dashboard/revenue-chart:
+    get:
+      operationId: getDashboardRevenueChart
+      tags: [dashboard]
+      summary: Monthly revenue chart data
+      responses:
+        "200":
+          description: Revenue chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueDataPoint"
+
+  /niches:
+    get:
+      operationId: listNiches
+      tags: [niches]
+      summary: List all niches
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: ["all", "active", "paused"]
+      responses:
+        "200":
+          description: List of niches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Niche"
+    post:
+      operationId: createNiche
+      tags: [niches]
+      summary: Create a new niche
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNicheBody"
+      responses:
+        "201":
+          description: Created niche
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Niche"
+
+  /niches/{id}:
+    get:
+      operationId: getNiche
+      tags: [niches]
+      summary: Get a niche by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Niche
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Niche"
+    put:
+      operationId: updateNiche
+      tags: [niches]
+      summary: Update a niche
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateNicheBody"
+      responses:
+        "200":
+          description: Updated niche
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Niche"
+    delete:
+      operationId: deleteNiche
+      tags: [niches]
+      summary: Delete a niche
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /analytics/stats:
+    get:
+      operationId: getAnalyticsStats
+      tags: [analytics]
+      summary: Get analytics overview stats
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: ["weekly", "monthly", "yearly"]
+      responses:
+        "200":
+          description: Analytics stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsStats"
+
+  /analytics/platform-performance:
+    get:
+      operationId: getPlatformPerformance
+      tags: [analytics]
+      summary: Platform performance chart data (YouTube vs TikTok)
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: ["weekly", "monthly", "yearly"]
+      responses:
+        "200":
+          description: Platform performance
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlatformDataPoint"
+
+  /analytics/top-niches:
+    get:
+      operationId: getTopNiches
+      tags: [analytics]
+      summary: Top 4 niches by engagement
+      responses:
+        "200":
+          description: Top niches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopNiche"
+
+  /tools:
+    get:
+      operationId: listTools
+      tags: [tools]
+      summary: List all tools
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tools
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tool"
+    post:
+      operationId: createTool
+      tags: [tools]
+      summary: Create a tool (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateToolBody"
+      responses:
+        "201":
+          description: Created tool
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tool"
+
+  /tools/{id}:
+    put:
+      operationId: updateTool
+      tags: [tools]
+      summary: Update a tool (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateToolBody"
+      responses:
+        "200":
+          description: Updated tool
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tool"
+    delete:
+      operationId: deleteTool
+      tags: [tools]
+      summary: Delete a tool (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /billing/plans:
+    get:
+      operationId: getBillingPlans
+      tags: [billing]
+      summary: Get available subscription plans
+      responses:
+        "200":
+          description: Plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+    put:
+      operationId: updatePlan
+      tags: [billing]
+      summary: Update plan pricing (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePlanBody"
+      responses:
+        "200":
+          description: Updated plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /billing/admin-stats:
+    get:
+      operationId: getBillingAdminStats
+      tags: [billing]
+      summary: Admin billing overview stats
+      responses:
+        "200":
+          description: Billing admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingAdminStats"
+
+  /billing/subscription:
+    get:
+      operationId: getMySubscription
+      tags: [billing]
+      summary: Get current user subscription
+      responses:
+        "200":
+          description: User subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+    post:
+      operationId: subscribePlan
+      tags: [billing]
+      summary: Subscribe or upgrade plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscribePlanBody"
+      responses:
+        "200":
+          description: Subscription updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (super admin)
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create an admin user (super admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserBody"
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user permissions/role (super admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user (super admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /users/{id}/suspend:
+    post:
+      operationId: suspendUser
+      tags: [users]
+      summary: Suspend a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    put:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /profile/change-password:
+    post:
+      operationId: changePassword
+      tags: [profile]
+      summary: Change password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordBody"
+      responses:
+        "200":
+          description: Password changed
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +604,438 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required: [user, token]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: ["super_admin", "admin", "user"]
+        plan:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: ["active", "suspended"]
+        permissions:
+          $ref: "#/components/schemas/AdminPermissions"
+        avatarUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, name, email, role, status, createdAt]
+
+    AdminPermissions:
+      type: object
+      properties:
+        canAccessNicheManager:
+          type: boolean
+        canAccessAnalytics:
+          type: boolean
+      required: [canAccessNicheManager, canAccessAnalytics]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalViews:
+          type: integer
+        totalViewsChange:
+          type: number
+        totalLikes:
+          type: integer
+        totalLikesChange:
+          type: number
+        activeNiches:
+          type: integer
+        monthlyRevenue:
+          type: number
+        monthlyRevenueChange:
+          type: number
+        platformSplit:
+          $ref: "#/components/schemas/PlatformSplit"
+      required: [totalViews, totalViewsChange, totalLikes, totalLikesChange, activeNiches, monthlyRevenue, monthlyRevenueChange, platformSplit]
+
+    PlatformSplit:
+      type: object
+      properties:
+        youtube:
+          type: number
+        tiktok:
+          type: number
+      required: [youtube, tiktok]
+
+    ActivityEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        timestamp:
+          type: string
+        actor:
+          type: string
+      required: [id, type, description, timestamp, actor]
+
+    EngagementDataPoint:
+      type: object
+      properties:
+        label:
+          type: string
+        views:
+          type: integer
+        likes:
+          type: integer
+      required: [label, views, likes]
+
+    RevenueDataPoint:
+      type: object
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+      required: [month, revenue]
+
+    Niche:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        platform:
+          type: string
+          enum: ["youtube", "tiktok", "both"]
+        contentCount:
+          $ref: "#/components/schemas/ContentCount"
+        engagementRate:
+          type: number
+        status:
+          type: string
+          enum: ["active", "paused"]
+        createdAt:
+          type: string
+      required: [id, name, category, platform, contentCount, engagementRate, status, createdAt]
+
+    ContentCount:
+      type: object
+      properties:
+        posts:
+          type: integer
+        videos:
+          type: integer
+        images:
+          type: integer
+        docs:
+          type: integer
+      required: [posts, videos, images, docs]
+
+    CreateNicheBody:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        platform:
+          type: string
+          enum: ["youtube", "tiktok", "both"]
+        status:
+          type: string
+          enum: ["active", "paused"]
+      required: [name, category, platform]
+
+    UpdateNicheBody:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        platform:
+          type: string
+          enum: ["youtube", "tiktok", "both"]
+        status:
+          type: string
+          enum: ["active", "paused"]
+
+    AnalyticsStats:
+      type: object
+      properties:
+        totalImpressions:
+          type: integer
+        totalWatchTimeHours:
+          type: number
+        newSubscribers:
+          type: integer
+        averageCtr:
+          type: number
+        contentBreakdown:
+          $ref: "#/components/schemas/ContentBreakdown"
+      required: [totalImpressions, totalWatchTimeHours, newSubscribers, averageCtr, contentBreakdown]
+
+    ContentBreakdown:
+      type: object
+      properties:
+        videos:
+          type: integer
+        images:
+          type: integer
+        docs:
+          type: integer
+      required: [videos, images, docs]
+
+    PlatformDataPoint:
+      type: object
+      properties:
+        label:
+          type: string
+        youtube:
+          type: number
+        tiktok:
+          type: number
+      required: [label, youtube, tiktok]
+
+    TopNiche:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        engagementRate:
+          type: number
+        platform:
+          type: string
+      required: [id, name, engagementRate, platform]
+
+    Tool:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: ["AI Writing", "Design", "SEO", "Automation", "Analytics"]
+        usageCount:
+          type: integer
+        status:
+          type: string
+          enum: ["active", "inactive"]
+        launchUrl:
+          type: string
+          nullable: true
+      required: [id, name, description, category, usageCount, status]
+
+    CreateToolBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: ["AI Writing", "Design", "SEO", "Automation", "Analytics"]
+        status:
+          type: string
+          enum: ["active", "inactive"]
+        launchUrl:
+          type: string
+          nullable: true
+      required: [name, description, category]
+
+    UpdateToolBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: ["AI Writing", "Design", "SEO", "Automation", "Analytics"]
+        status:
+          type: string
+          enum: ["active", "inactive"]
+        launchUrl:
+          type: string
+          nullable: true
+
+    Plan:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        duration:
+          type: string
+          enum: ["1month", "3months", "yearly"]
+        price:
+          type: number
+        isBestValue:
+          type: boolean
+        paymentMethods:
+          type: array
+          items:
+            type: string
+      required: [id, name, duration, price, isBestValue, paymentMethods]
+
+    UpdatePlanBody:
+      type: object
+      properties:
+        price:
+          type: number
+        isBestValue:
+          type: boolean
+        paymentMethods:
+          type: array
+          items:
+            type: string
+
+    BillingAdminStats:
+      type: object
+      properties:
+        totalSubscriptions:
+          type: integer
+        monthlyRevenue:
+          type: number
+        pakistanUsers:
+          type: integer
+        globalUsers:
+          type: integer
+      required: [totalSubscriptions, monthlyRevenue, pakistanUsers, globalUsers]
+
+    Subscription:
+      type: object
+      properties:
+        planName:
+          type: string
+        duration:
+          type: string
+        price:
+          type: number
+        status:
+          type: string
+          enum: ["active", "expired"]
+        renewalDate:
+          type: string
+          nullable: true
+      required: [planName, duration, price, status]
+
+    SubscribePlanBody:
+      type: object
+      properties:
+        planId:
+          type: integer
+        paymentMethod:
+          type: string
+      required: [planId, paymentMethod]
+
+    CreateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: ["admin", "user"]
+        permissions:
+          $ref: "#/components/schemas/AdminPermissions"
+      required: [name, email, password, role]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: ["admin", "user"]
+        status:
+          type: string
+          enum: ["active", "suspended"]
+        permissions:
+          $ref: "#/components/schemas/AdminPermissions"
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        plan:
+          type: string
+          nullable: true
+        renewalDate:
+          type: string
+          nullable: true
+      required: [id, name, email, role]
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+
+    ChangePasswordBody:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+      required: [currentPassword, newPassword]

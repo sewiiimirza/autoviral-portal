@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AutoViral Portal"
+version = "1.0.0"
+id = "artifacts/autoviral"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22882
+
+[services.development]
+run = "pnpm --filter @workspace/autoviral run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/autoviral", "run", "build" ]
+publicDir = "artifacts/autoviral/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22882"
+BASE_PATH = "/"
